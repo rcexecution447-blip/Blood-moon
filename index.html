@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phantom Software | Solution Executor</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #050509;
+            --bg-card: rgba(15, 17, 30, 0.4);
+            
+            /* --- COLOR SCHEME --- */
+            --primary: #00F2FE; /* Neon Cyan */
+            --accent: #FF007F; /* Neon Pink */
+            --text-main: #ffffff;
+            --text-dim: #b0b0c0;
+            --border: rgba(0, 242, 254, 0.2);
+            --glow: 0 0 15px rgba(0, 242, 254, 0.4);
+            --glow-pink: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- BACKGROUND STARFIELD (CANVAS) --- */
+        #starfield {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+        }
+
+        /* --- HEADER GLASSMORPHISM --- */
+        header {
+            padding: 15px 5%;
+            background: rgba(5, 5, 9, 0.5);
+            position: fixed; width: 100%; top: 0; left: 0; 
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-family: 'Orbitron';
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        .brand span { color: var(--accent); text-shadow: var(--glow-pink); }
+        
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .nav-links { display: flex; gap: 10px; }
+        
+        .nav-item { 
+            color: var(--text-main); text-decoration: none; font-weight: 600; 
+            font-size: 0.85rem; transition: 0.4s; padding: 10px 20px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+        }
+        
+        .nav-item:hover, .nav-item.active { 
+            color: var(--text-main); 
+            background: rgba(0, 242, 254, 0.1);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+        }
+
+        /* --- PAGES --- */
+        .page { display: none; padding: 130px 5% 50px; min-height: 100vh; }
+        .page.active { display: block; animation: fadeInUp 0.6s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- SECTION TITLES --- */
+        .section-title {
+            font-family: 'Orbitron'; font-size: 2.8rem;
+            text-align: center; margin-bottom: 60px;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .section-title span { color: var(--primary); text-shadow: var(--glow); }
+
+        /* --- GRID & CARD GLASSMORPHISM --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            padding: 30px;
+            transition: 0.4s;
+            backdrop-filter: blur(10px);
+            display: flex; flex-direction: column;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.15);
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #00BFFF, #00F2FE);
+            color: #050509;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 800;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+            margin-top: auto;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
+        }
+        .btn:hover {
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.6);
+            filter: brightness(1.1);
+        }
+
+        /* --- VIDEOS --- */
+        .video-container {
+            position: relative; padding-bottom: 56.25%; height: 0; 
+            overflow: hidden; border-radius: 20px;
+            border: 2px solid var(--primary);
+            box-shadow: var(--glow);
+        }
+        .video-container iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+
+        /* --- LOGO & IMAGES --- */
+        .logo-main {
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            border: 4px solid var(--primary);
+            box-shadow: 0 0 40px var(--primary);
+            margin-bottom: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .card-img {
+            width: 100%; height: 180px;
+            object-fit: contain; margin-bottom: 20px;
+        }
+
+        /* --- RESPONSIVE MOBILE --- */
+        @media (max-width: 900px) {
+            .menu-toggle { display: block; }
+            .nav-links {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: rgba(5, 5, 9, 0.95);
+                border-bottom: 1px solid var(--border);
+                padding: 20px 0;
+                gap: 5px;
+                backdrop-filter: blur(10px);
+            }
+            .nav-links.active { display: flex; }
+            .nav-item { text-align: center; width: 100%; border-radius: 0; padding: 15px; }
+            .section-title { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="starfield"></canvas>
+
+    <header>
+        <div class="brand">PHANTOM <span>SOLUTIONS</span></div>
+        <button class="menu-toggle" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <nav class="nav-links" id="navLinks">
+            <a href="#" class="nav-item active" onclick="showPage('home')">Home</a>
+            <a href="#" class="nav-item" onclick="showPage('features')">Features</a>
+            <a href="#" class="nav-item" onclick="showPage('showcase')">Showcase</a>
+            <a href="#" class="nav-item" onclick="showPage('download')">Download</a>
+            <a href="#" class="nav-item" onclick="showPage('social')">Social</a>
+        </nav>
+    </header>
+
+    <div id="home" class="page active">
+        <section style="text-align:center;">
+            <img src="https://cdn.discordapp.com/attachments/1466723089529180180/1470738811633012932/1000021679.png?ex=698c63c1&is=698b1241&hm=4e3356969a717da1773b31263319868b5e1e850baab764eb9978baf4422468d8&" alt="Phantom Logo" class="logo-main">
+            <h1 class="section-title">Phantom <span>Executor</span></h1>
+            <p style="color: var(--text-dim); margin-bottom: 40px; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6;">
+                The fastest, most stable, and secure Roblox script executor solution for all platforms.
+            </p>
+            <div style="max-width: 800px; margin: 0 auto;">
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/6SEr1XcZG4M" frameborder="0" allowfullscreen></iframe>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="features" class="page">
+        <h2 class="section-title">Phantom <span>Advantages</span></h2>
+        <div class="grid">
+            <div class="card">
+                <i class="fas fa-rocket fa-3x" style="color:var(--primary); margin-bottom:20px;"></i>
+                <h3>RC7 Android 64</h3>
+                <p style="color:var(--text-dim); margin: 15px 0;">Maximum performance for modern devices.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-feather fa-3x" style="color:var(--primary); margin-bottom:20px;"></i>
+                <h3>RC7 Android 32</h3>
+                <p style="color:var(--text-dim); margin: 15px 0;">Lightweight and stable for low-end phones.</p>
+            </div>
+            <div class="card">
+                <i class="fab fa-apple fa-3x" style="color:var(--primary); margin-bottom:20px;"></i>
+                <h3>RC7 iOS</h3>
+                <p style="color:var(--text-dim); margin: 15px 0;">Reliable executor for the Apple ecosystem.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-desktop fa-3x" style="color:var(--primary); margin-bottom:20px;"></i>
+                <h3>RC7 Windows</h3>
+                <p style="color:var(--text-dim); margin: 15px 0;">Intriga UI Theme, Premium PC features.</p>
+            </div>
+            <div class="card">
+                <i class="fas fa-crown fa-3x" style="color:var(--primary); margin-bottom:20px;"></i>
+                <h3>Script ware V2</h3>
+                <p style="color:var(--text-dim); margin: 15px 0;">Most complete features for scripting needs.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="showcase" class="page">
+        <h2 class="section-title">Executor <span>Showcase</span></h2>
+        <div class="grid">
+            <div class="card">
+                <div class="video-container" style="padding-bottom: 177%;">
+                    <iframe src="https://www.youtube.com/embed/FuR5whY6KS0" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <h3 style="margin-top:20px; font-family:Orbitron;">RC7 Android 64</h3>
+            </div>
+            <div class="card">
+                <div class="video-container" style="padding-bottom: 177%;">
+                    <iframe src="https://www.youtube.com/embed/CsqvrtKiXKs" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <h3 style="margin-top:20px; font-family:Orbitron;">RC7 Android 32</h3>
+            </div>
+            <div class="card">
+                <div class="video-container" style="padding-bottom: 177%;">
+                    <iframe src="https://www.youtube.com/embed/7nC06Kgg2D0" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <h3 style="margin-top:20px; font-family:Orbitron;">RC7 iOS</h3>
+            </div>
+            <div class="card">
+                <div class="video-container" style="padding-bottom: 177%;">
+                    <iframe src="https://www.youtube.com/embed/u4Lc3_Ykyrs" frameborder="0" allowfullscreen></iframe>
+                </div>
+                <h3 style="margin-top:20px; font-family:Orbitron;">Script ware V2</h3>
+            </div>
+        </div>
+    </div>
+
+    <div id="download" class="page">
+        <h2 class="section-title">Download <span>Executor</span></h2>
+        <div class="grid">
+            <div class="card">
+                <img src="https://cdn.discordapp.com/attachments/1466723089529180180/1470739816298840147/images_28.jpg?ex=698c64b1&is=698b1331&hm=3a303917f2aa818ff080835a411b95ded459200f4791af8692958d93b663ea4a&" class="card-img">
+                <h3>RC7 Android 64</h3>
+                <a href="https://drive.google.com/drive/folders/1rqx9hJwbLAaTHD4MaPLXiyS-7XHiSDBK" class="btn" target="_blank">Download</a>
+            </div>
+            <div class="card">
+                <img src="https://cdn.discordapp.com/attachments/1466723089529180180/1470739755699535954/images_30.jpg?ex=698c64a2&is=698b1322&hm=0655da88d2d77b092a05b8dda63d4e44209f0e829da2df28902c367878066428&" class="card-img">
+                <h3>RC7 Android 32</h3>
+                <a href="https://drive.google.com/drive/folders/1J8PObMLqOyIIxc3a0utofEg2xiWw7H6C" class="btn" target="_blank">Download</a>
+            </div>
+            <div class="card">
+                <img src="https://cdn.discordapp.com/attachments/1466723089529180180/1470739852994805956/images_27.jpg?ex=698c64b9&is=698b1339&hm=6b89b998c085e73c31f5cbf95640ddaf84091a8238601a561433841bd5df7952&" class="card-img">
+                <h3>RC7 iOS</h3>
+                <a href="https://drive.google.com/drive/folders/1T-B3EM0eUo4PXUg6rjV9Vg4Q91z0ga1e" class="btn" target="_blank">Download</a>
+            </div>
+            <div class="card">
+                <img src="https://cdn.discordapp.com/attachments/1466723089529180180/1470739922968252558/XCAciIh.png?ex=698c64ca&is=698b134a&hm=54717177f4b905735c02666c67f4b4c8cec33a95466a2410bdd5b17485f6a77a&" class="card-img">
+                <h3>RC7 Windows</h3>
+                <a href="https://www.mediafire.com/file/ueq51nwyz5ektzn/RC7_Remake_%255BIntriga-Theme%255D.zip/file" class="btn" target="_blank">Download</a>
+            </div>
+            <div class="card">
+                <img src="https://cdn.discordapp.com/attachments/1466723089529180180/1470740029608558755/unnamed_8.jpg?ex=698c64e4&is=698b1364&hm=8941722acbf2a0d42d88ba7fb08e38a8d57507c550bb2007404e47e2bffc350c&" class="card-img">
+                <h3>Script ware V2</h3>
+                <a href="https://drive.google.com/drive/folders/1oIIbLPBpzVkjBFI7SzloEpphzTy8Q7Er" class="btn" target="_blank">Download</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="social" class="page">
+        <h2 class="section-title">Social <span>Media</span></h2>
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <a href="https://youtube.com/@rc7reborn1?si=wNw-MZQSdYfkUzz0" target="_blank" class="card" style="text-decoration:none;">
+                <i class="fab fa-youtube fa-4x" style="color:#FF0000; margin-bottom:20px;"></i>
+                <h3>YouTube</h3>
+            </a>
+            <a href="https://tiktok.com/@phantom_software" target="_blank" class="card" style="text-decoration:none;">
+                <i class="fab fa-tiktok fa-4x" style="color:#ffffff; margin-bottom:20px;"></i>
+                <h3>TikTok</h3>
+            </a>
+            <a href="https://discord.gg/5rr9FPh9EQ" target="_blank" class="card" style="text-decoration:none;">
+                <i class="fab fa-discord fa-4x" style="color:#5865F2; margin-bottom:20px;"></i>
+                <h3>Discord</h3>
+            </a>
+            <a href="https://github.com/rcexecution447-blip" target="_blank" class="card" style="text-decoration:none;">
+                <i class="fab fa-github fa-4x" style="color:#ffffff; margin-bottom:20px;"></i>
+                <h3>GitHub</h3>
+            </a>
+        </div>
+        
+        <div class="card" style="margin-top:50px; border-color:var(--primary); box-shadow: 0 0 30px rgba(0, 242, 254, 0.2);">
+            <h3 style="color:var(--primary); font-family:Orbitron; font-size:1.5rem;">THANK YOU FOR YOUR SUPPORT</h3>
+            <p style="color:var(--text-dim); margin-top:10px;">Without you, this would not exist.</p>
+            <p style="color:var(--accent); font-weight:bold; margin-top:15px; text-transform:uppercase; letter-spacing:3px;">BY PHANTOM SOFTWARE</p>
+        </div>
+    </div>
+
+    <footer>
+        <p style="color:var(--text-dim); padding:30px; text-align:center; font-size:0.9rem;">&copy; 2025 Phantom Software Solution. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Hamburger Menu
+        function toggleMenu() {
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.toggle('active');
+        }
+
+        // Pages
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            const navLinks = document.getElementById('navLinks');
+            navLinks.classList.remove('active');
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            window.scrollTo(0, 0);
+        }
+
+        // --- STARFIELD EFFECT SCRIPT ---
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let width, height, stars = [];
+        const numStars = 500; // Number of stars
+
+        function initStars() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 2,
+                    speed: Math.random() * 3 + 1
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#ffffff';
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Star movement
+                star.y += star.speed;
+                if (star.y > height) {
+                    star.y = 0;
+                    star.x = Math.random() * width;
+                }
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', initStars);
+        initStars();
+        drawStars();
+    </script>
+</body>
+</html>
